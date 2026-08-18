@@ -1,0 +1,62 @@
+[
+  {
+    "feature": "V14",
+    "shap_value": 0.089433
+  },
+  {
+    "feature": "V12",
+    "shap_value": 0.074333
+  },
+  {
+    "feature": "V4",
+    "shap_value": 0.062133
+  },
+  {
+    "feature": "V3",
+    "shap_value": 0.049557
+  },
+  {
+    "feature": "V11",
+    "shap_value": 0.041387
+  },
+  {
+    "feature": "V10",
+    "shap_value": 0.041368
+  },
+  {
+    "feature": "V17",
+    "shap_value": 0.025195
+  },
+  {
+    "feature": "V16",
+    "shap_value": 0.018078
+  },
+  {
+    "feature": "V1",
+    "shap_value": 0.011327
+  },
+  {
+    "feature": "V7",
+    "shap_value": 0.010818
+  },
+  {
+    "feature": "V8",
+    "shap_value": 0.008297
+  },
+  {
+    "feature": "V9",
+    "shap_value": 0.008176
+  },
+  {
+    "feature": "V2",
+    "shap_value": 0.007475
+  },
+  {
+    "feature": "V18",
+    "shap_value": 0.007283
+  },
+  {
+    "feature": "V13",
+    "shap_value": 0.005347
+  }
+]

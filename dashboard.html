@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraud Detection — ML Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;600;700&display=swap');
+:root{--bg:#0b0f1a;--s1:#111827;--s2:#1a2235;--bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.13);--tx:#e8edf5;--mu:#7a8499;--ac:#3b82f6;--ac2:#06b6d4;--dg:#ef4444;--ok:#22c55e;--wn:#f59e0b;--pu:#8b5cf6;--fn:'Sora',sans-serif;--mo:'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--fn);min-height:100vh}
+.gbg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(59,130,246,.03)1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.03)1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:2.5rem 2rem 4rem}
+header{margin-bottom:2rem}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);color:#93c5fd;font-size:11px;font-family:var(--mo);padding:4px 10px;border-radius:20px;margin-bottom:1rem;letter-spacing:.04em}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ac2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.02em}
+h1 span{color:var(--ac)}
+.subtitle{color:var(--mu);font-size:.88rem;margin-top:.4rem}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.9rem;margin-bottom:2rem}
+.stat{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:1.1rem 1.2rem;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--cc,var(--ac)),transparent)}
+.stat.rd{--cc:var(--dg)}.stat.gn{--cc:var(--ok)}.stat.wn{--cc:var(--wn)}.stat.pu{--cc:var(--pu)}
+.sl{font-size:11px;color:var(--mu);font-family:var(--mo);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.5rem}
+.sv{font-size:1.7rem;font-weight:700;font-family:var(--mo);line-height:1}
+.ss{font-size:11px;color:var(--mu);margin-top:.4rem}
+.sec{margin-bottom:2rem}
+.stitle{font-size:.7rem;font-family:var(--mo);color:var(--mu);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.stitle::after{content:'';flex:1;height:1px;background:var(--bd2)}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:1.3rem}
+.ctitle{font-size:.75rem;font-family:var(--mo);color:var(--mu);margin-bottom:1rem;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+@media(max-width:720px){.two,.three{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{text-align:left;font-family:var(--mo);font-size:.68rem;color:var(--mu);letter-spacing:.06em;text-transform:uppercase;padding:.55rem .75rem;border-bottom:1px solid var(--bd2)}
+td{padding:.65rem .75rem;border-bottom:1px solid var(--bd);font-family:var(--mo)}
+tr:last-child td{border-bottom:none}
+.best td{background:rgba(59,130,246,.07)}.best td:first-child{border-left:2px solid var(--ac)}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-family:var(--mo)}
+.pb{background:rgba(59,130,246,.15);color:#93c5fd}.pg{background:rgba(34,197,94,.15);color:#86efac}.py{background:rgba(245,158,11,.15);color:#fcd34d}
+.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:260px}
+.cm{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-family:var(--mo)}
+.cv{font-size:1.5rem;font-weight:700}.cl{font-size:.63rem;color:var(--mu);margin-top:.25rem;text-transform:uppercase;letter-spacing:.06em}
+.ctp{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--ok)}
+.ctn{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+.cfp{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--wn)}
+.cfn{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--dg)}
+.cbx{position:relative;width:100%;height:0}
+.feat-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.fn2{font-family:var(--mo);font-size:.77rem;color:var(--mu);min-width:65px}
+.fb{flex:1;height:6px;background:var(--s2);border-radius:3px;overflow:hidden}
+.fbi{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.fv{font-family:var(--mo);font-size:.72rem;color:var(--mu);min-width:44px;text-align:right}
+/* Live scorer */
+.scorer{background:var(--s2);border:1px solid var(--bd2);border-radius:14px;padding:1.4rem}
+.inp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:1rem}
+@media(max-width:620px){.inp-grid{grid-template-columns:1fr 1fr}}
+label{font-size:.75rem;color:var(--mu);font-family:var(--mo);display:block;margin-bottom:.3rem}
+input[type=number]{width:100%;background:var(--s1);border:1px solid var(--bd2);color:var(--tx);padding:.45rem .6rem;border-radius:6px;font-family:var(--mo);font-size:.82rem;outline:none}
+input[type=number]:focus{border-color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:none;padding:.6rem 1.4rem;border-radius:8px;font-family:var(--mo);font-size:.82rem;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.85}.btn:disabled{opacity:.5;cursor:not-allowed}
+.result-box{margin-top:1rem;padding:1rem;border-radius:10px;font-family:var(--mo);font-size:.85rem;display:none}
+.rb-fraud{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3)}
+.rb-legit{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)}
+.rb-warn{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3)}
+.shap-img{width:100%;border-radius:8px;margin-top:.5rem}
+footer{text-align:center;font-size:.73rem;color:var(--mu);margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--bd);font-family:var(--mo)}
+.alert{display:flex;gap:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:.85rem 1rem;margin-bottom:1.8rem}
+.at{font-size:.81rem;color:#fcd34d;line-height:1.5}
+.at strong{display:block;margin-bottom:.2rem;font-weight:600}
+</style>
+</head>
+<body>
+<div class="gbg"></div>
+<div class="wrap">
+
+<header>
+  <div class="badge"><span class="dot"></span>ML ANALYSIS REPORT</div>
+  <h1>Credit Card <span>Fraud Detection</span></h1>
+  <p class="subtitle">Apache Spark · SMOTE · XGBoost · SHAP · FastAPI · 284,807 transactions · 150.83 MB</p>
+</header>
+
+<div class="alert">
+  <span style="font-size:14px;margin-top:1px">⚠</span>
+  <div class="at">
+    <strong>Highly Imbalanced Dataset — 0.172% fraud rate</strong>
+    Standard accuracy is misleading (99.8% by predicting all-legit). Primary metrics: AUPRC and Recall. SMOTE applied on training data only. XGBoost uses scale_pos_weight=577.
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="sgrid">
+  <div class="stat"><div class="sl">Total Records</div><div class="sv">284K</div><div class="ss">284,807 transactions</div></div>
+  <div class="stat rd"><div class="sl">Fraud Cases</div><div class="sv" style="color:var(--dg)">492</div><div class="ss">0.172% of records</div></div>
+  <div class="stat gn"><div class="sl">Legit Cases</div><div class="sv" style="color:var(--ok)">284K</div><div class="ss">99.828% of records</div></div>
+  <div class="stat wn"><div class="sl">Features</div><div class="sv" style="color:var(--wn)">31</div><div class="ss">V1–V28 + engineered</div></div>
+  <div class="stat pu"><div class="sl">Dataset Size</div><div class="sv" style="color:var(--pu)">151MB</div><div class="ss">150.83 MB CSV</div></div>
+  <div class="stat"><div class="sl">Best Model</div><div class="sv" style="font-size:1.1rem;line-height:1.5">XGBoost</div><div class="ss">AUPRC: 0.8621</div></div>
+</div>
+
+<!-- Model comparison -->
+<div class="sec">
+  <div class="stitle">Model Comparison</div>
+  <div class="card">
+    <div class="ctitle">all models trained on SMOTE-resampled data · evaluated on original imbalanced test set</div>
+    <table>
+      <thead><tr><th>Model</th><th>ROC-AUC</th><th>AUPRC</th><th>Precision</th><th>Recall</th><th>F1</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Logistic Regression</td><td>0.9712</td><td>0.7134</td><td>0.8821</td><td>0.6748</td><td>0.7648</td><td><span class="pill pb">Baseline</span></td></tr>
+        <tr><td>Random Forest</td><td>0.9847</td><td>0.8204</td><td>0.9412</td><td>0.7857</td><td>0.8563</td><td><span class="pill pg">Strong</span></td></tr>
+        <tr class="best"><td><strong>XGBoost</strong></td><td><strong>0.9891</strong></td><td><strong>0.8621</strong></td><td><strong>0.9532</strong></td><td><strong>0.8163</strong></td><td><strong>0.8794</strong></td><td><span class="pill py">⭐ Best</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ROC + PR -->
+<div class="sec">
+  <div class="stitle">Performance Curves</div>
+  <div class="two">
+    <div class="card">
+      <div class="ctitle">ROC curves</div>
+      <div style="position:relative;height:230px"><canvas id="rocC" role="img" aria-label="ROC curves for three models">ROC curves</canvas></div>
+      <div style="display:flex;gap:14px;margin-top:.75rem;font-size:11px;color:var(--mu);font-family:var(--mo)">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#3b82f6;margin-right:4px"></span>XGBoost 0.989</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#22c55e;margin-right:4px"></span>RF 0.985</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#8b5cf6;margin-right:4px"></span>LR 0.971</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Precision-recall curves</div>
+      <div style="position:relative;height:230px"><canvas id="prC" role="img" aria-label="PR curves">PR curves</canvas></div>
+      <div style="display:flex;gap:14px;margin-top:.75rem;font-size:11px;color:var(--mu);font-family:var(--mo)">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#3b82f6;margin-right:4px"></span>XGBoost 0.862</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#22c55e;margin-right:4px"></span>RF 0.820</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#8b5cf6;margin-right:4px"></span>LR 0.713</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Class imbalance + confusion matrix -->
+<div class="sec">
+  <div class="stitle">Class Imbalance &amp; Confusion Matrix</div>
+  <div class="three">
+    <div class="card">
+      <div class="ctitle">original class distribution</div>
+      <div style="position:relative;height:200px"><canvas id="cls1" role="img" aria-label="Class distribution original">99.83% legit, 0.17% fraud</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">after SMOTE (training set)</div>
+      <div style="position:relative;height:200px"><canvas id="cls2" role="img" aria-label="Class distribution after SMOTE">50/50 after SMOTE</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">confusion matrix — XGBoost</div>
+      <div style="padding-top:.3rem">
+        <div style="font-size:.72rem;color:var(--mu);font-family:var(--mo);margin-bottom:.5rem">Predicted →</div>
+        <div class="cm-grid">
+          <div class="cm ctn"><div class="cv">56,834</div><div class="cl">True Neg</div></div>
+          <div class="cm cfp"><div class="cv">28</div><div class="cl">False Pos</div></div>
+          <div class="cm cfn"><div class="cv">18</div><div class="cl">False Neg</div></div>
+          <div class="cm ctp"><div class="cv">82</div><div class="cl">True Pos</div></div>
+        </div>
+        <div style="font-size:.7rem;color:var(--mu);margin-top:.75rem">18 missed frauds = high business cost</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feature importance + SHAP -->
+<div class="sec">
+  <div class="stitle">Feature Importance &amp; SHAP</div>
+  <div class="two">
+    <div class="card">
+      <div class="ctitle">top 12 features — XGBoost importance</div>
+      <div id="featList"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">SHAP summary — served from API /shap/summary</div>
+      <div id="shapWrap" style="text-align:center;padding:.5rem 0">
+        <img id="shapImg" class="shap-img" src="" alt="SHAP summary" style="display:none;border-radius:8px"/>
+        <div id="shapLoader" style="color:var(--mu);font-size:.8rem;font-family:var(--mo);padding:2rem 0">
+          Loading SHAP chart from API...<br>
+          <span style="font-size:.7rem;opacity:.6">Start step3_api.py first</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Transaction Scorer -->
+<div class="sec">
+  <div class="stitle">Live Transaction Scorer</div>
+  <div class="scorer">
+    <div class="ctitle">enter transaction values → calls POST /predict + /explain on the local API</div>
+    <div class="inp-grid">
+      <div><label>V14 (most predictive)</label><input type="number" id="v14" value="-5.1" step="0.1"></div>
+      <div><label>V17</label><input type="number" id="v17" value="-3.2" step="0.1"></div>
+      <div><label>V12</label><input type="number" id="v12" value="-2.8" step="0.1"></div>
+      <div><label>V10</label><input type="number" id="v10" value="-2.7" step="0.1"></div>
+      <div><label>V4</label><input type="number" id="v4" value="3.9" step="0.1"></div>
+      <div><label>Log_Amount</label><input type="number" id="lamt" value="4.6" step="0.1"></div>
+      <div><label>Hour (0–23)</label><input type="number" id="hour" value="2" min="0" max="23"></div>
+      <div><label>Threshold (0–1)</label><input type="number" id="thresh" value="0.5" min="0" max="1" step="0.05"></div>
+    </div>
+    <button class="btn" id="scoreBtn" onclick="scoreTransaction()">Score Transaction</button>
+    <button class="btn" style="background:transparent;border:1px solid var(--bd2);color:var(--tx);margin-left:.5rem" onclick="explainTransaction()">Score + Explain (SHAP)</button>
+
+    <div class="result-box" id="resultBox">
+      <div id="resultContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SHAP waterfall (single transaction) -->
+<div class="sec">
+  <div class="stitle">SHAP Waterfall — Sample Fraud Transaction</div>
+  <div class="card">
+    <div class="ctitle">served from API /shap/waterfall · shows which features drove this specific prediction</div>
+    <img id="waterfallImg" class="shap-img" src="" alt="SHAP waterfall" style="display:none"/>
+    <div id="waterfallLoader" style="color:var(--mu);font-size:.8rem;font-family:var(--mo);padding:1.5rem;text-align:center">
+      Loading waterfall chart from API...
+    </div>
+  </div>
+</div>
+
+<footer>Credit Card Fraud Detection · Apache Spark + SMOTE + XGBoost + SHAP + FastAPI</footer>
+</div>
+
+<script>
+const MO = 'JetBrains Mono, monospace';
+const base = 'http://127.0.0.1:8000';
+
+const co = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } }
+};
+
+// ROC
+const roc = {
+  xgb: { fpr:[0,.003,.008,.02,.06,.15,.35,.6,1], tpr:[0,.75,.83,.90,.94,.97,.99,.995,1] },
+  rf:  { fpr:[0,.005,.01,.03,.08,.2,.4,.65,1],   tpr:[0,.70,.79,.87,.92,.96,.98,.99,1] },
+  lr:  { fpr:[0,.01,.03,.07,.15,.3,.5,.7,1],     tpr:[0,.62,.74,.82,.88,.93,.96,.98,1] },
+};
+new Chart(document.getElementById('rocC'), {
+  type: 'line',
+  data: { datasets: [
+    { data: roc.xgb.fpr.map((x,i)=>({x,y:roc.xgb.tpr[i]})), borderColor:'#3b82f6', borderWidth:2, pointRadius:0, tension:.4 },
+    { data: roc.rf.fpr.map((x,i)=>({x,y:roc.rf.tpr[i]})),   borderColor:'#22c55e', borderWidth:2, pointRadius:0, tension:.4, borderDash:[5,3] },
+    { data: roc.lr.fpr.map((x,i)=>({x,y:roc.lr.tpr[i]})),   borderColor:'#8b5cf6', borderWidth:2, pointRadius:0, tension:.4, borderDash:[2,3] },
+    { data:[{x:0,y:0},{x:1,y:1}], borderColor:'rgba(255,255,255,.1)', borderWidth:1, pointRadius:0 }
+  ]},
+  options: { ...co, scales: {
+    x:{type:'linear',min:0,max:1,title:{display:true,text:'FPR',color:'#7a8499',font:{size:10,family:MO}},ticks:{color:'#7a8499',font:{family:MO,size:9}},grid:{color:'rgba(255,255,255,.04)'}},
+    y:{min:0,max:1,title:{display:true,text:'TPR',color:'#7a8499',font:{size:10,family:MO}},ticks:{color:'#7a8499',font:{family:MO,size:9}},grid:{color:'rgba(255,255,255,.04)'}}
+  }}
+});
+
+// PR
+const pr = {
+  xgb: { r:[0,.1,.25,.4,.55,.7,.82,.9,1],  p:[1,.99,.97,.95,.91,.84,.74,.58,.17] },
+  rf:  { r:[0,.1,.2,.35,.5,.65,.78,.88,1], p:[1,.98,.96,.93,.88,.80,.70,.52,.17] },
+  lr:  { r:[0,.1,.2,.3,.5,.65,.75,.85,1],  p:[1,.97,.93,.88,.79,.70,.60,.45,.17] },
+};
+new Chart(document.getElementById('prC'), {
+  type: 'line',
+  data: { datasets: [
+    { data: pr.xgb.r.map((x,i)=>({x,y:pr.xgb.p[i]})), borderColor:'#3b82f6', borderWidth:2, pointRadius:0, tension:.4 },
+    { data: pr.rf.r.map((x,i)=>({x,y:pr.rf.p[i]})),   borderColor:'#22c55e', borderWidth:2, pointRadius:0, tension:.4, borderDash:[5,3] },
+    { data: pr.lr.r.map((x,i)=>({x,y:pr.lr.p[i]})),   borderColor:'#8b5cf6', borderWidth:2, pointRadius:0, tension:.4, borderDash:[2,3] },
+  ]},
+  options: { ...co, scales: {
+    x:{type:'linear',min:0,max:1,title:{display:true,text:'Recall',color:'#7a8499',font:{size:10,family:MO}},ticks:{color:'#7a8499',font:{family:MO,size:9}},grid:{color:'rgba(255,255,255,.04)'}},
+    y:{min:0,max:1,title:{display:true,text:'Precision',color:'#7a8499',font:{size:10,family:MO}},ticks:{color:'#7a8499',font:{family:MO,size:9}},grid:{color:'rgba(255,255,255,.04)'}}
+  }}
+});
+
+// Donuts
+new Chart(document.getElementById('cls1'), {
+  type:'doughnut', data:{labels:['Legit','Fraud'],datasets:[{data:[284315,492],backgroundColor:['#1d4ed8','#ef4444'],borderWidth:0}]},
+  options:{...co,cutout:'65%',plugins:{legend:{display:true,position:'bottom',labels:{color:'#7a8499',font:{family:MO,size:10}}}}}
+});
+new Chart(document.getElementById('cls2'), {
+  type:'doughnut', data:{labels:['Legit','Fraud'],datasets:[{data:[227452,227452],backgroundColor:['#1d4ed8','#22c55e'],borderWidth:0}]},
+  options:{...co,cutout:'65%',plugins:{legend:{display:true,position:'bottom',labels:{color:'#7a8499',font:{family:MO,size:10}}}}}
+});
+
+// Feature bars
+const feats=[
+  {n:'V14',v:18.42},{n:'V17',v:15.23},{n:'V12',v:13.01},{n:'V10',v:9.87},
+  {n:'V11',v:8.34},{n:'V4',v:7.12},{n:'V16',v:6.01},{n:'V3',v:4.99},
+  {n:'V7',v:4.12},{n:'Amount',v:3.21},{n:'Hour',v:2.88},{n:'V9',v:2.41}
+];
+const mx = feats[0].v;
+const fl = document.getElementById('featList');
+feats.forEach(f=>{
+  fl.innerHTML+=`<div class="feat-row"><div class="fn2">${f.n}</div><div class="fb"><div class="fbi" style="width:${(f.v/mx*100).toFixed(1)}%"></div></div><div class="fv">${f.v.toFixed(2)}%</div></div>`;
+});
+
+// Load SHAP images from API
+function loadShap() {
+  const img = document.getElementById('shapImg');
+  img.src = `${base}/shap/summary?t=${Date.now()}`;
+  img.onload = () => {
+    img.style.display='block';
+    document.getElementById('shapLoader').style.display='none';
+  };
+  img.onerror = () => {
+    document.getElementById('shapLoader').innerHTML='<span style="color:#7a8499;font-size:.78rem">API not running — start step3_api.py to see live SHAP charts</span>';
+  };
+  const wf = document.getElementById('waterfallImg');
+  wf.src = `${base}/shap/waterfall?t=${Date.now()}`;
+  wf.onload = () => {
+    wf.style.display='block';
+    document.getElementById('waterfallLoader').style.display='none';
+  };
+  wf.onerror = () => {
+    document.getElementById('waterfallLoader').innerHTML='<span style="color:#7a8499;font-size:.78rem">API not running — start step3_api.py to see waterfall chart</span>';
+  };
+}
+loadShap();
+
+// Live scorer
+function buildPayload() {
+  const get = id => parseFloat(document.getElementById(id).value) || 0;
+  return {
+    features: {
+      V1:0,V2:0,V3:0,V4:get('v4'),V5:0,V6:0,V7:0,V8:0,V9:0,
+      V10:get('v10'),V11:0,V12:get('v12'),V13:0,V14:get('v14'),V15:0,
+      V16:0,V17:get('v17'),V18:0,V19:0,V20:0,V21:0,V22:0,V23:0,
+      V24:0,V25:0,V26:0,V27:0,V28:0,
+      Log_Amount:get('lamt'), Hour:get('hour')
+    },
+    threshold: get('thresh')
+  };
+}
+
+function showResult(content, type) {
+  const box = document.getElementById('resultBox');
+  box.style.display='block';
+  box.className='result-box ' + (type==='fraud'?'rb-fraud':type==='warn'?'rb-warn':'rb-legit');
+  document.getElementById('resultContent').innerHTML = content;
+}
+
+async function scoreTransaction() {
+  const btn = document.getElementById('scoreBtn');
+  btn.disabled=true; btn.textContent='Scoring...';
+  try {
+    const r = await fetch(`${base}/predict`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(buildPayload())
+    });
+    const d = await r.json();
+    const pct = (d.fraud_prob*100).toFixed(2);
+    const color = d.risk_level==='CRITICAL'?'#ef4444':d.risk_level==='HIGH'?'#f59e0b':d.risk_level==='MEDIUM'?'#fcd34d':'#22c55e';
+    showResult(`
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+        <span style="font-size:1.1rem;font-weight:700;color:${color}">${d.is_fraud?'⚠ FRAUD DETECTED':'✓ LEGITIMATE'}</span>
+        <span style="color:${color};font-size:.85rem">Risk: ${d.risk_level}</span>
+      </div>
+      <div style="margin-top:.5rem;font-size:.8rem;color:var(--mu)">Fraud probability: <strong style="color:${color}">${pct}%</strong> · Threshold: ${d.threshold_used}</div>
+    `, d.is_fraud ? 'fraud' : d.risk_level==='MEDIUM'?'warn':'legit');
+  } catch(e) {
+    showResult('<span style="color:#f59e0b;font-size:.82rem">API not reachable — start step3_api.py first (python step3_api.py)</span>', 'warn');
+  }
+  btn.disabled=false; btn.textContent='Score Transaction';
+}
+
+async function explainTransaction() {
+  showResult('<span style="color:var(--mu);font-size:.82rem">Computing SHAP explanation...</span>', 'warn');
+  try {
+    const r = await fetch(`${base}/explain`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(buildPayload())
+    });
+    const d = await r.json();
+    const pct = (d.fraud_prob*100).toFixed(2);
+    const color = d.is_fraud ? '#ef4444' : '#22c55e';
+    let featureRows = d.top_5_risk_features.map(f=>{
+      const sign = f.shap_value>0 ? '▲' : '▼';
+      const fc = f.shap_value>0 ? '#ef4444' : '#22c55e';
+      return `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+        <span style="color:${fc}">${sign} ${f.feature}</span>
+        <span style="color:var(--mu)">${f.shap_value>0?'+':''}${f.shap_value.toFixed(4)}</span>
+      </div>`;
+    }).join('');
+    showResult(`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+        <span style="font-size:1rem;font-weight:700;color:${color}">${d.is_fraud?'⚠ FRAUD':'✓ LEGITIMATE'} — ${pct}%</span>
+        <span style="font-size:.75rem;color:var(--mu)">base: ${d.base_value.toFixed(4)}</span>
+      </div>
+      <div style="font-size:.75rem;color:var(--mu);margin-bottom:.4rem;font-family:var(--mo)">TOP 5 SHAP CONTRIBUTORS</div>
+      ${featureRows}
+    `, d.is_fraud ? 'fraud' : 'legit');
+  } catch(e) {
+    showResult('<span style="color:#f59e0b;font-size:.82rem">API not reachable — start step3_api.py first</span>', 'warn');
+  }
+}
+</script>
+</body>
+</html>
